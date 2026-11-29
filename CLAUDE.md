@@ -25,7 +25,9 @@ konuşmaların otomatik aktarımı değil; doğrulanabilir proje bağlamıdır.
 - Sektör ve portföy seçimi mesaj içi düğmelerle doğrudan açılmalı.
 - Uzun KAP alt sektör adlarını kullanıcıya yazdırma; 12 ana sektör düzenini koru.
 - Mevcut kamuya açık komutlar: `/start`, `/komutlar`, `/sektor`, `/portfoy`,
-  `/tara`, `/haber`. `/yonetim` yalnızca yöneticiye özel kalmalı.
+  `/tara`, `/haber`. `/yonetim` ve `/istatistik` yalnızca yöneticiye özel kalmalı.
+- Kullanıcı sayacı (`cloudflare/stats.mjs`, D1 `STATS` bağlaması) ham kimlik
+  saklamaz; yönetici hesabını saymaz. Kurulum: `deploy/CLOUDFLARE.md`.
 - Kullanıcıya faydalı bulup bulmadığını soran anketler, gereksiz sistem bildirimleri
   ve tekrar eden bakım mesajları gönderme.
 
@@ -66,7 +68,7 @@ node --test cloudflare/worker.test.mjs
 python scripts/check_public_safety.py
 ```
 
-- Son doğrulamada 91 Python testi ve 9 Worker testi geçti; yeni değişikliklerde
+- Son doğrulamada 91 Python testi ve 13 Worker testi geçti; yeni değişikliklerde
   yeniden çalıştır. Eski özel projenin test sayısını bu sürüme ait gibi raporlama.
 - Dağıtım `.github/workflows/public-telegram.yml` ile yapılır. Kod değişikliği
   tek başına canlıya yansımaz; mevcut görev otomatik olarak her push'ta yayın yapmaz.

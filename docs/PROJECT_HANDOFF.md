@@ -11,7 +11,9 @@ karşılaştırma puanını sade maddelerle gösterir. Sektör ve portföy isiml
 dokunulduğunda sonuç doğrudan açılmalıdır. Kullanıcı için okunabilirlik önemlidir.
 
 Komutlar: `/komutlar`, `/sektor`, `/portfoy`, `/tara HISSE`, `/haber HISSE`;
-`/start` menüyü açar. Yöneticiye özel `/yonetim` kullanıcı menüsünde görünmez.
+`/start` menüyü açar. Yöneticiye özel `/yonetim` ve `/istatistik` kullanıcı
+menüsünde görünmez. `/istatistik`, D1 bağlıysa kimlikleri özetleyerek tutulan
+tekil/aktif kullanıcı ve komut sayılarını gösterir (`cloudflare/stats.mjs`).
 Özel eski sürümün `/izle`, otomatik işlem takibi veya eğitim komutları bu
 sürümde varmış gibi davranılmamalıdır.
 
@@ -23,6 +25,7 @@ sürümde varmış gibi davranılmamalıdır.
 | `src/bist_ai_radar/public_research.py` | Uygunluk, finansal/teknik puanlama, ana sektörler ve okunaklı raporlar |
 | `src/bist_ai_radar/public_worker_export.py` | Raporları ve menü dizinini Worker varlıklarına aktarma |
 | `cloudflare/worker.mjs` | Telegram mesajları, inline düğmeler, sayfalar, yetki ve güncellik kontrolü |
+| `cloudflare/stats.mjs` | İsteğe bağlı D1 kullanıcı sayacı ve yöneticiye özel `/istatistik` raporu |
 | `src/bist_ai_radar/public_worker_register.py` | Token, canlı menüler, webhook ve düğme aboneliğini doğrulama |
 | `.github/workflows/public-telegram.yml` | Günlük tarama, önbellek denetimi ve Cloudflare yayını |
 | `.github/workflows/public-telegram-activate.yml` | Bağlantıyı ayrıca doğrulama/etkinleştirme |
