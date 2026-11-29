@@ -119,8 +119,18 @@ jobs:
           TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          STATS_D1_DATABASE_ID: ${{ vars.STATS_D1_DATABASE_ID }}
         run: |
           umask 077
+          # Optional usage counter: bind the D1 database only when its ID is configured.
+          if [[ -n "$STATS_D1_DATABASE_ID" ]]; then
+            if [[ ! "$STATS_D1_DATABASE_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+              echo "::error::STATS_D1_DATABASE_ID is not a D1 database ID."
+              exit 1
+            fi
+            printf '\n[[d1_databases]]\nbinding = "STATS"\ndatabase_name = "bist-bot-stats"\ndatabase_id = "%s"\n' \
+              "$STATS_D1_DATABASE_ID" >> cloudflare/wrangler.toml
+          fi
           bindings=$(mktemp)
           trap 'rm -f "$bindings"' EXIT
           python -c 'import json, os; print(json.dumps({key: os.environ[key] for key in ("TELEGRAM_WEBHOOK_SECRET", "TELEGRAM_CHAT_ID", "TELEGRAM_BOT_TOKEN")}))' > "$bindings"

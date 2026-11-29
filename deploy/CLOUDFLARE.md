@@ -64,6 +64,37 @@ Workers kotaları hesapta kullanılan diğer projelerle birlikte değerlendirili
 İlk kurulum beklerken **Scan only** seçeneğiyle veri çekimini, önbelleği ve
 Worker raporlarının üretimini GitHub üzerinde ayrı olarak test edebilirsin.
 
+## Kullanıcı sayacı (isteğe bağlı)
+
+Yöneticiye özel `/istatistik` komutu toplam tekil kullanıcıyı, bugün / son 7 gün /
+son 30 gün aktif kullanıcıyı, son 7 günde gelen yeni kullanıcıyı ve son 7 günün
+komut sayılarını gösterir. Kayıtlar Cloudflare D1 veritabanında tutulur.
+
+- Ham Telegram kimliği saklanmaz. Her kimlik, Worker secret'ı ile anahtarlanmış
+  HMAC-SHA-256 özetine çevrilir; özet geri çevrilemez.
+- Yalnızca gün bazında etkinlik ve komut toplamları tutulur; mesaj metni,
+  kullanıcı adı veya hisse araması kaydedilmez. Günlük kayıtlar 90 günden sonra silinir.
+- Yönetici hesabı sayılmaz. Sayaç hata verirse kullanıcı yanıtı yine gönderilir.
+- `TELEGRAM_WEBHOOK_SECRET` değiştirilirse eski özetler eşleşmez ve tekil sayım
+  sıfırdan başlar.
+
+Kurulum (bir kez):
+
+1. Cloudflare panelinde **Storage & Databases → D1 → Create database** ile
+   `bist-bot-stats` adında veritabanı oluştur. Tablo eklemene gerek yok; Worker
+   ilk istekte tabloları kendisi kurar.
+2. Veritabanı sayfasındaki **Database ID** değerini kopyala.
+3. GitHub deposunda **Settings → Secrets and variables → Actions → Variables**
+   altında `STATS_D1_DATABASE_ID` değişkenini bu değerle ekle.
+4. Yayın görevini bir kez elle çalıştır ya da günlük planı bekle.
+5. Yayın, D1 izni eksik diye hata verirse `CLOUDFLARE_API_TOKEN` anahtarına
+   **Account → D1 → Edit** izni ekle.
+6. Telegram'da yönetici hesabından `/istatistik` yaz.
+
+Değişken tanımlı değilse Worker sayaç olmadan çalışır ve `/istatistik`
+"henüz bağlı değil" yanıtı verir. D1 ücretsiz kotası bu kullanım için yeterlidir;
+her komut birkaç satır yazar.
+
 ## Yerel doğrulama
 
 ```sh

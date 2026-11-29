@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { DatabaseSync } from "node:sqlite";
 import worker from "./worker.mjs";
+import { turkeyDay } from "./stats.mjs";
 
 const origin = "https://radar.example.workers.dev";
 const secret = "test-webhook-secret";
@@ -165,4 +167,80 @@ test("refuses stale closing reports while leaving the command list available", a
   } finally {
     assets.set("/index.json", original);
   }
+});
+
+function fakeD1() {
+  const db = new DatabaseSync(":memory:");
+  const statement = (sql, values = []) => ({
+    sql, values,
+    bind: (...next) => statement(sql, next),
+  });
+  return {
+    db,
+    prepare: sql => statement(sql),
+    async batch(statements) {
+      db.exec("BEGIN");
+      try {
+        const output = statements.map(({ sql, values }) => {
+          const prepared = db.prepare(sql);
+          return /^\s*select/i.test(sql)
+            ? { results: prepared.all(...values) }
+            : (prepared.run(...values), { results: [] });
+        });
+        db.exec("COMMIT");
+        return output;
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
+}
+
+test("counts unique users and commands without storing raw chat IDs", async () => {
+  const stats = fakeD1();
+  const counted = { ...env, STATS: stats };
+  for (const [text, id] of [["/komutlar", 1001], ["/tara THYAO", 1001], ["/tara THYAO", 2002], ["/yonetim", 99], ["/komutlar", 99]]) {
+    await worker.fetch(request(text, id), counted);
+  }
+  await worker.fetch(callbackRequest("portfolio:buyume", 3003), counted);
+  const rows = stats.db.prepare("SELECT user_hash FROM users").all();
+  assert.equal(rows.length, 3);
+  for (const row of rows) assert.match(row.user_hash, /^[0-9a-f]{64}$/);
+  const stored = ["users", "daily_users", "daily_commands"]
+    .flatMap(table => stats.db.prepare(`SELECT * FROM ${table}`).all())
+    .flatMap(row => Object.values(row).map(String));
+  for (const id of ["1001", "2002", "3003", "99"]) assert.ok(!stored.includes(id));
+
+  const report = (await (await worker.fetch(request("/istatistik", 99), counted)).json()).text;
+  assert.match(report, /Toplam tekil kullanıcı: 3/);
+  assert.match(report, /Bugün aktif: 3/);
+  assert.match(report, /\/tara: 2/);
+  assert.match(report, /\/komutlar: 1/);
+  assert.match(report, /\/portfoy: 1/);
+  assert.ok(!report.includes("/yonetim"));
+});
+
+test("keeps statistics owner-only and replies even without the counter binding", async () => {
+  const counted = { ...env, STATS: fakeD1() };
+  assert.equal((await worker.fetch(request("/istatistik", 1001), counted)).status, 204);
+  assert.equal((await worker.fetch(request("/istatistik", 99, secret, "group"), counted)).status, 204);
+  const missing = await (await worker.fetch(request("/istatistik", 99), env)).json();
+  assert.match(missing.text, /henüz bağlı değil/);
+  const reply = await (await worker.fetch(request("/komutlar", 1001), env)).json();
+  assert.equal(reply.text, "/sektor banka");
+});
+
+test("still answers users when the counter database fails", async () => {
+  const broken = { prepare: () => ({ bind() { return this; } }), batch: async () => { throw new Error("down"); } };
+  const counted = { ...env, STATS: broken };
+  const reply = await (await worker.fetch(request("/komutlar", 1001), counted)).json();
+  assert.equal(reply.text, "/sektor banka");
+  const report = await (await worker.fetch(request("/istatistik", 99), counted)).json();
+  assert.match(report.text, /okunamadı/);
+});
+
+test("groups activity by Turkey calendar day", () => {
+  assert.equal(turkeyDay(Date.parse("2026-11-29T20:59:00Z")), "2026-11-29");
+  assert.equal(turkeyDay(Date.parse("2026-11-29T21:01:00Z")), "2026-11-30");
 });

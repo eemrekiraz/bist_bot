@@ -1,6 +1,9 @@
+import { recordUsage, statsReport } from "./stats.mjs";
+
 const NOT_READY = "Güncel araştırma henüz hazır değil. Bir sonraki veri yenilemesini bekle.";
 const SYMBOL = /^[A-Z0-9]{2,12}$/;
-const COMMANDS = new Set(["start", "komutlar", "sektor", "portfoy", "tara", "haber", "yonetim"]);
+const COMMANDS = new Set(["start", "komutlar", "sektor", "portfoy", "tara", "haber", "yonetim", "istatistik"]);
+const OWNER_COMMANDS = new Set(["yonetim", "istatistik"]);
 const PROFILES = { dengeli: "Dengeli", kalite: "Güçlü bilanço", buyume: "Büyüme" };
 
 function selectionButtons(command, argument, index) {
@@ -173,9 +176,25 @@ export default {
       argument = match ? (match[2] || "").trim() : "";
     }
     if (!COMMANDS.has(command)) return new Response(null, { status: 204 });
-    if (command === "yonetim" && (
-      String(message.chat.id) !== env.TELEGRAM_CHAT_ID || message.from?.id !== message.chat.id
-    )) return new Response(null, { status: 204 });
+    const isOwner = String(message.chat.id) === env.TELEGRAM_CHAT_ID && message.from?.id === message.chat.id;
+    if (OWNER_COMMANDS.has(command) && !isOwner) return new Response(null, { status: 204 });
+    if (command === "istatistik") {
+      let report;
+      try {
+        report = await statsReport(env);
+      } catch {
+        report = "İstatistik • Kullanıcılar\n\nSayaç okunamadı. Biraz sonra yeniden dene.";
+      }
+      return Response.json({
+        method: "sendMessage", chat_id: message.chat.id, text: report,
+        link_preview_options: { is_disabled: true },
+      });
+    }
+    if (!isOwner) {
+      const counting = recordUsage(env, message.chat.id, command);
+      if (context?.waitUntil) context.waitUntil(counting);
+      else await counting;
+    }
     const text = await replyText(command, argument, env, url);
     const index = await reportAsset(env, url, "index");
     const replyMarkup = selectionButtons(command, argument, index);
