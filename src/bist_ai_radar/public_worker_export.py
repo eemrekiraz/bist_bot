@@ -70,7 +70,10 @@ def export_worker_reports(directory: Path, snapshot: dict, as_of: datetime) -> i
         "status": snapshot_status(snapshot, as_of),
         "sectors": sector_assets,
         "sectorAliases": sector_aliases(companies),
-        "priceExpires": _next_close(as_of).isoformat(),
+        # The daily refresh runs after the close and GitHub often starts scheduled
+        # runs hours late, so prices stay servable for one extra session instead
+        # of blanking every report between the close and the delayed refresh.
+        "priceExpires": _next_close(_next_close(as_of)).isoformat(),
         "newsExpires": (as_of + timedelta(days=2)).isoformat(),
     })
     return len(companies)
