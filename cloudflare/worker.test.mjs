@@ -152,18 +152,20 @@ test("restricts the management panel and rejects group messages", async () => {
   assert.match((await response.json()).text, /Yönetim/);
 });
 
-test("refuses stale closing reports while leaving the command list available", async () => {
+test("serves the last reports with a delay notice when the refresh is late", async () => {
   const original = assets.get("/index.json");
   assets.set("/index.json", { ...original, priceExpires: "2000-01-01T00:00:00Z" });
   try {
     const market = await worker.fetch(request("/tara THYAO"), env);
-    assert.match((await market.json()).text, /hazır değil/);
+    const stale = (await market.json()).text;
+    assert.match(stale, /^Not: Veri yenilemesi gecikti/);
+    assert.doesNotMatch(stale, /hazır değil/);
     const help = await worker.fetch(request("/komutlar"), env);
     assert.equal((await help.json()).text, "/sektor banka");
     const sectors = await worker.fetch(request("/sektor"), env);
     assert.match((await sectors.json()).text, /ANA SEKTÖRLER/);
     const callback = await (await worker.fetch(callbackRequest("sector:finans:1"), env)).json();
-    assert.match(callback.text, /hazır değil/);
+    assert.match(callback.text, /^Not: Veri yenilemesi gecikti/);
   } finally {
     assets.set("/index.json", original);
   }

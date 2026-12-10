@@ -1,6 +1,7 @@
 import { recordUsage, statsReport } from "./stats.mjs";
 
 const NOT_READY = "Güncel araştırma henüz hazır değil. Bir sonraki veri yenilemesini bekle.";
+const STALE_NOTICE = "Not: Veri yenilemesi gecikti; aşağıdaki rapor son taramaya göre. Yeni veri gelince otomatik güncellenir.";
 const SYMBOL = /^[A-Z0-9]{2,12}$/;
 const COMMANDS = new Set(["start", "komutlar", "sektor", "portfoy", "tara", "haber", "yonetim", "istatistik"]);
 const OWNER_COMMANDS = new Set(["yonetim", "istatistik"]);
@@ -103,7 +104,14 @@ async function replyText(command, argument, env, url) {
     return "PORTFÖY SEÇ\n\n• Dengeli: farklı sektörlerden genel denge\n• Güçlü bilanço: finansal kalite odaklı\n• Büyüme: büyüyen şirketler odaklı\n\nGörmek istediğin portföye aşağıdan dokun.";
   }
   const expires = Date.parse(command === "haber" ? index.newsExpires : index.priceExpires);
-  if (!Number.isFinite(expires) || Date.now() >= expires) return NOT_READY;
+  const report = await researchReport(command, argument, index, env, url);
+  // Never go silent when a refresh is late: serve the last published report,
+  // which carries its own scan time, with a short notice that it is not fresh.
+  if (typeof report !== "string" || (Number.isFinite(expires) && Date.now() < expires)) return report;
+  return `${STALE_NOTICE}\n\n${report}`;
+}
+
+async function researchReport(command, argument, index, env, url) {
   if (command === "portfoy") {
     const profile = normalized(argument) || "dengeli";
     if (!["dengeli", "kalite", "buyume"].includes(profile)) {

@@ -110,7 +110,7 @@ class PublicResearchTests(unittest.TestCase):
             self.assertIn("Aşağıdaki isimlere dokunarak", index["help"])
             self.assertEqual(index["sectors"]["finans"]["label"], "Finans")
             self.assertEqual(index["sectorAliases"]["banka"], "finans")
-            self.assertEqual(index["priceExpires"], "2026-11-30T18:10:00+03:00")
+            self.assertEqual(index["priceExpires"], "2026-12-01T18:10:00+03:00")
             entry = index["sectors"]["finans"]
             sector_page = path / "sector" / str(entry["id"]) / f"{entry['pages']}.json"
             archived_page = json.loads(sector_page.read_text(encoding="utf-8"))
