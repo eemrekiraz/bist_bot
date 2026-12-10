@@ -114,4 +114,8 @@ def symbol_source_quarantine_count(
 
 def is_permanent_symbol_error(error: Exception | str) -> bool:
     message = str(error).upper()
-    return "HTTP 404" in message or "NO YAHOO FINANCE DATA" in message
+    return (
+        "HTTP 404" in message
+        or "NO YAHOO FINANCE DATA" in message
+        or "NO USABLE YAHOO FINANCE DATA" in message
+    )
