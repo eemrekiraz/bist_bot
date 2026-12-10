@@ -15,7 +15,8 @@ from .recommendation_outcomes import BENCHMARK_SYMBOL
 from .repositories import MarketRepository
 from .source_health import record_source_failure, record_source_success
 from .symbol_source_health import (
-    record_symbol_source_failure, record_symbol_source_success, symbol_source_attempt_allowed,
+    is_permanent_symbol_error, record_symbol_source_failure, record_symbol_source_success,
+    symbol_source_attempt_allowed,
 )
 
 BENCHMARK_YAHOO_SYMBOL = "XU100.IS"
@@ -240,7 +241,11 @@ def public_close_refresh(*, price_budget_seconds: int | None = None) -> None:
     deadline = time.monotonic() + price_budget_seconds if price_budget_seconds else None
     feed = YahooFinanceFeed(client=client, base_url=settings.yahoo_chart_base_url)
     missed = 0
-    for symbol in sorted(symbols, key=lambda item: latest_days.get(item, "")):
+    updated = 0
+    last_error = ""
+    # Traded symbols first (stalest first); symbols Yahoo never priced go last
+    # so they cannot stop the refresh before the real market is updated.
+    for symbol in sorted(symbols, key=lambda item: (item not in latest_days, latest_days.get(item, ""))):
         if deadline is not None and time.monotonic() >= deadline:
             print("Public price refresh reached its time budget.")
             break
@@ -259,17 +264,23 @@ def public_close_refresh(*, price_budget_seconds: int | None = None) -> None:
         except Exception as error:
             with connect() as connection:
                 record_symbol_source_failure(connection, "YAHOO", symbol, error)
+            # A symbol Yahoo does not list says nothing about the source's health.
+            if is_permanent_symbol_error(error):
+                continue
             missed += 1
+            last_error = str(error).split(" | ")[0][:200]
             if missed >= 8 or "HTTP 429" in str(error):
-                print("Public price refresh paused after repeated errors or rate limit.")
+                print(f"Public price refresh paused after repeated errors or rate limit: {last_error}")
                 break
         else:
             with connect() as connection:
                 MarketRepository(connection).upsert_refreshed_price_bars(bars)
                 record_symbol_source_success(connection, "YAHOO", symbol)
             missed = 0
+            updated += 1
         finally:
             time.sleep(0.5)
+    print(f"Public price refresh: {updated} symbols updated for {completed_day}.")
     refresh_benchmark(feed, completed_day)
     publish_public_snapshot()
     if symbols:

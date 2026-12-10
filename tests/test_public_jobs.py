@@ -64,3 +64,32 @@ class PublicJobsTests(unittest.TestCase):
             feed.read_price_bars.side_effect = RuntimeError("offline")
             self.assertFalse(public_jobs.refresh_benchmark(feed, date(2026, 11, 27)))
 
+
+    def test_unlisted_symbols_do_not_stop_the_price_refresh(self) -> None:
+        from datetime import date
+
+        from bist_ai_radar.models import PriceBar
+
+        completed = date(2026, 12, 9)
+        dead = [f"DEAD{index}" for index in range(12)]
+
+        def read_price_bars(symbol, days):
+            if symbol.startswith("DEAD"):
+                raise RuntimeError(f"Yahoo Finance price fetch failed for {symbol}: No Yahoo Finance data for {symbol}.IS: None")
+            return [PriceBar(symbol, completed, 10, 11, 9, 10, 1000, raw_close=10)]
+
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {"DATABASE_URL": f"sqlite:///{Path(directory) / 'test.sqlite3'}"}), patch(
+            "bist_ai_radar.public_jobs.KapUniverseFeed"
+        ) as universe, patch("bist_ai_radar.public_jobs.YahooFinanceFeed") as feed, patch(
+            "bist_ai_radar.public_jobs.last_completed_session", return_value=completed
+        ), patch("bist_ai_radar.public_jobs.publish_public_snapshot"), patch(
+            "bist_ai_radar.public_jobs.financial_universe_scan"
+        ), patch("bist_ai_radar.public_jobs.time.sleep"):
+            universe.return_value.read_companies.return_value = [
+                CompanyProfile(symbol, symbol, "", "", "BILISIM") for symbol in [*dead, "LIVE"]
+            ]
+            feed.return_value.read_price_bars.side_effect = read_price_bars
+            public_jobs.public_close_refresh(price_budget_seconds=60)
+            with connect() as connection:
+                row = connection.execute("SELECT MAX(day) AS day FROM price_bars WHERE symbol = 'LIVE'").fetchone()
+            self.assertEqual(row["day"], completed.isoformat())
