@@ -1,5 +1,5 @@
 {
-  "pending_entries": 75,
+  "pending_entries": 90,
   "execution": "Bot emir, stop veya pozisyon uygulamaz; sonuç kapanıştan kapanışa ölçülür.",
   "cost_assumption": 0.002,
   "horizons": {
@@ -12,7 +12,7 @@
       "beat_benchmark": 0.36428571428571427,
       "mean_excess_vs_benchmark": -0.016784688576848394,
       "compared_with_sector": 140,
-      "mean_excess_vs_sector": 0.002762840738284887,
+      "mean_excess_vs_sector": 0.0027628407283361058,
       "corporate_action_windows": 0,
       "by_regime": {
         "ayi": {
