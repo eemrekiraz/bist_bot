@@ -1,18 +1,18 @@
 {
-  "pending_entries": 108,
+  "pending_entries": 48,
   "execution": "Bot emir, stop veya pozisyon uygulamaz; sonuç kapanıştan kapanışa ölçülür.",
   "cost_assumption": 0.002,
   "horizons": {
     "5": {
       "label": "1 hafta",
-      "count": 140,
-      "absolute_positive": 0.2714285714285714,
-      "mean_net_return": -0.023598771839694534,
-      "compared_with_benchmark": 140,
-      "beat_benchmark": 0.36428571428571427,
-      "mean_excess_vs_benchmark": -0.016784688576848394,
-      "compared_with_sector": 140,
-      "mean_excess_vs_sector": 0.0027628407283361058,
+      "count": 215,
+      "absolute_positive": 0.32558139534883723,
+      "mean_net_return": -0.020664004270759692,
+      "compared_with_benchmark": 215,
+      "beat_benchmark": 0.27906976744186046,
+      "mean_excess_vs_benchmark": -0.020260477077510365,
+      "compared_with_sector": 215,
+      "mean_excess_vs_sector": -0.001714932749768504,
       "corporate_action_windows": 0,
       "by_regime": {
         "ayi": {
@@ -20,16 +20,21 @@
           "beat_benchmark": 0.13333333333333333,
           "mean_excess": -0.04480270868898682
         },
+        "boga": {
+          "count": 30,
+          "beat_benchmark": 0.1,
+          "mean_excess": -0.03825885070811317
+        },
         "yatay": {
-          "count": 125,
-          "beat_benchmark": 0.392,
-          "mean_excess": -0.013422526163391783
+          "count": 170,
+          "beat_benchmark": 0.3235294117647059,
+          "mean_excess": -0.014918802471097243
         }
       },
       "attribution": {
-        "endeksin_gerisinde_kar": 3,
-        "secim_hatasi": 86,
-        "basarili": 35,
+        "endeksin_gerisinde_kar": 26,
+        "secim_hatasi": 129,
+        "basarili": 44,
         "piyasa_kaynakli_zarar": 16
       }
     }
