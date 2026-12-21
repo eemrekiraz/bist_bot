@@ -1,4 +1,4 @@
-# Claude için proje devri
+# Proje devri
 
 Güncelleme tarihi: 28 Kasım 2026. Bu dosya mevcut kod ve tamamlanan kontrollerin
 özetidir; bütün eski konuşmaların veya eski özel projenin aktarımı değildir.
@@ -140,7 +140,7 @@ göndermek gerekmez. Her adımda planlanan, uygulanan ve doğrulanan işleri ay�
 
 ## 7. Bu devir hazırlığının aktarım durumu
 
-`CLAUDE.md`, bu belge ve README'deki devir bağlantısı 2026-11-27 tarihinde
+Proje kuralları (`AGENTS.md`), bu belge ve README'deki devir bağlantısı 2026-11-27 tarihinde
 GitHub deposuna ayrı bir dal ve PR ile aktarıldı. Önceki denemedeki HTTP 401
 sorunu bu aktarımda yaşanmadı. Kaynak kod veya canlı bot değiştirilmedi; yeni
 eğitim başlatılmadı. Aktarım öncesinde 75 Python ve 9 Worker testi ile dosya

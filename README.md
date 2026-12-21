@@ -1,53 +1,62 @@
+<div align="center">
+
 # BİST Araştırma Botu
 
-Borsa İstanbul şirketlerini finansal kalite, fiyat eğilimi ve KAP haberleriyle
-inceleyen, hazır araştırma raporlarını Telegram üzerinden sunan bir uygulama.
+**Borsa İstanbul şirketleri için ücretsiz, Türkçe Telegram araştırma botu**
 
-## Kullanım
+[![Telegram'da aç: @bist5_bot](https://img.shields.io/badge/Telegram-%40bist5__bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/bist5_bot)
 
-- `/komutlar`: sektör ve portföy seçim düğmeleri.
-- `/sektor`: 12 ana sektör arasından seçim.
-- `/portfoy`: dengeli, güçlü bilanço veya büyüme odaklı örnek portföy.
-- `/tara THYAO`: şirketin güçlü yanları, riskleri ve fiyat senaryoları.
-- `/haber THYAO`: önemli şirket bildirimleri; `/haber`: genel gündem.
+### 👉 [Botu Telegram'da başlat: t.me/bist5_bot](https://t.me/bist5_bot)
 
-Fiyatlar anlık değildir. 12 aylık seviyeler geçmiş oynaklığa dayalı senaryolardır;
-eğitilmiş model tahmini, şirketin adil değeri veya garanti edilmiş sınırlar değildir.
-Bu sürüm kendi kendini eğiten bir ML modeli içermez. Kişiye özel yatırım tavsiyesi vermez.
+</div>
 
-## Çalışma şekli
+Botu açıp **Başlat** düğmesine dokunman yeterli. Kurulum, üyelik veya ücret yok.
 
-GitHub Actions her gün Türkiye saatiyle 19.31 için veri yenilemesi planlar.
-Başlangıç gecikebilir; veri kaynaklarının erişilebilirliği ve ücretsiz hizmet
-kotaları geçerlidir. Python raporları üretir; Cloudflare Worker, Telegram
-webhook isteklerini hazır raporlardan yanıtlar. Kullanıcının bilgisayarı açık
-kalmak zorunda değildir.
+## Neler yapar?
 
-Kurulum: [Cloudflare ve GitHub rehberi](deploy/CLOUDFLARE.md).
+- **Sektör seçimi:** 12 ana sektörde finansal olarak öne çıkan şirketler.
+- **Örnek portföyler:** dengeli, güçlü bilanço ve büyüme odaklı seçimler.
+- **Şirket taraması:** güçlü yanlar, riskler ve 12 aylık fiyat senaryoları.
+- **Haberler:** önemli KAP bildirimleri ve genel piyasa gündemi.
+- **Sade sunum:** gerekçeler kısa maddelerle, seçimler mesaj içi düğmelerle.
 
-```sh
-python -m venv .venv
-python -m pip install .
-python -m bist_ai_radar.public_jobs public-cloud-refresh
-python -m bist_ai_radar.public_jobs public-cloud-news
-python -m bist_ai_radar.public_worker_export cloudflare/reports
-```
+## Komutlar
 
-Yerel komutlardan önce `.env.example` dosyasını `.env` olarak kopyalayıp yalnızca
-gereken ayarları doldur. Gerçek anahtarlar GitHub Actions ve Cloudflare secrets
-alanlarında tutulur; bu depoda bulunmamalıdır.
+| Komut | Ne yapar |
+| --- | --- |
+| `/start` | Menüyü açar |
+| `/komutlar` | Sektör ve portföy düğmeleri |
+| `/sektor` | 12 ana sektör arasından seçim |
+| `/portfoy` | Örnek portföy seçimi |
+| `/tara THYAO` | Şirketin güçlü yanları, riskleri ve fiyat senaryoları |
+| `/haber THYAO` | Şirket bildirimleri; yalnız `/haber` genel gündem |
 
-## Dosya düzeni
+Raporlar her iş günü akşamı yenilenir ve başlıkta tarama zamanı yazar.
 
-- `src/bist_ai_radar/`: veri kaynakları, araştırma, rapor üretimi ve webhook kaydı.
+## Önemli not
+
+Bu bot yatırım tavsiyesi vermez; yalnızca araştırma özeti sunar.
+Fiyatlar anlık değildir. 12 aylık seviyeler geçmiş oynaklığa dayalı
+senaryolardır; model tahmini, adil değer veya garanti edilmiş sınır değildir.
+Yatırım kararlarını kendi araştırmanla ve gerekirse yetkili bir danışmanla ver.
+
+<div align="center">
+
+[![Telegram'da aç](https://img.shields.io/badge/Hemen%20dene-t.me%2Fbist5__bot-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/bist5_bot)
+
+</div>
+
+---
+
+## Geliştiriciler için
+
+Python günlük raporları üretir; GitHub Actions yenilemeyi çalıştırır;
+Cloudflare Worker Telegram isteklerini hazır raporlardan yanıtlar.
+
+- `src/bist_ai_radar/`: veri kaynakları, araştırma ve rapor üretimi.
 - `cloudflare/`: Telegram menüleri ve Worker.
-- `.github/workflows/`: günlük yayın, bağlantı ve güvenlik kontrolleri.
-- `tests/`: mevcut herkese açık sürümün testleri.
-
-Eski özel bot, VDS betikleri, model eğitimi, kişisel portföy ve kullanıcı takibi
-bu sürümün parçası değildir. Çalışma veritabanı ve raporlar kaynak koduna eklenmez.
-
-## Kontroller
+- `.github/workflows/`: günlük yayın ve güvenlik kontrolleri.
+- `tests/`: testler.
 
 ```sh
 python -m unittest discover -s tests
@@ -55,13 +64,5 @@ node --test cloudflare/worker.test.mjs
 python scripts/check_public_safety.py
 ```
 
-Güvenlik kuralları: [SECURITY.md](SECURITY.md).
-
-## Geliştirmeyi devralma
-
-Claude Code için proje kuralları [CLAUDE.md](CLAUDE.md) dosyasındadır.
-Mevcut durum, kullanıcı tercihleri ve henüz yapılmamış öğrenme altyapısı
-[proje devir özetinde](docs/PROJECT_HANDOFF.md) açıklanır.
-Eğitim sabit takvimle değil, ihtiyaç oluştuğunda ve kullanıcının açık başlatma
-talimatıyla yerel bilgisayarında yapılacak şekilde tasarlanmalıdır; bu sürümde
-henüz otomatik eğitim veya eğitim ihtiyacı bildirimi bulunmaz.
+Gizli anahtarlar depoda tutulmaz. Ayrıntılar: [SECURITY.md](SECURITY.md),
+[proje kuralları](AGENTS.md), [devir özeti](docs/PROJECT_HANDOFF.md).
