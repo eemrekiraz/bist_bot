@@ -5,9 +5,9 @@
   "horizons": {
     "5": {
       "label": "1 hafta",
-      "count": 215,
-      "absolute_positive": 0.32558139534883723,
-      "mean_net_return": -0.020664004270759692,
+      "count": 218,
+      "absolute_positive": 0.3211009174311927,
+      "mean_net_return": -0.020474224113296115,
       "compared_with_benchmark": 215,
       "beat_benchmark": 0.27906976744186046,
       "mean_excess_vs_benchmark": -0.020260995530176497,
@@ -35,7 +35,8 @@
         "endeksin_gerisinde_kar": 26,
         "secim_hatasi": 129,
         "basarili": 44,
-        "piyasa_kaynakli_zarar": 16
+        "piyasa_kaynakli_zarar": 16,
+        "karsilastirma_eksik": 3
       }
     }
   }
