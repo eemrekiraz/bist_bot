@@ -1,18 +1,18 @@
 {
-  "pending_entries": 84,
+  "pending_entries": 26,
   "execution": "Bot emir, stop veya pozisyon uygulamaz; sonuç kapanıştan kapanışa ölçülür.",
   "cost_assumption": 0.002,
   "horizons": {
     "5": {
       "label": "1 hafta",
-      "count": 248,
-      "absolute_positive": 0.3387096774193548,
-      "mean_net_return": -0.02029327539150708,
-      "compared_with_benchmark": 248,
-      "beat_benchmark": 0.28225806451612906,
-      "mean_excess_vs_benchmark": -0.02254657762577764,
-      "compared_with_sector": 245,
-      "mean_excess_vs_sector": -0.0011651195388433099,
+      "count": 308,
+      "absolute_positive": 0.4025974025974026,
+      "mean_net_return": -0.016234300399787703,
+      "compared_with_benchmark": 308,
+      "beat_benchmark": 0.33116883116883117,
+      "mean_excess_vs_benchmark": -0.01917235630590937,
+      "compared_with_sector": 305,
+      "mean_excess_vs_sector": 0.0024745735450095075,
       "corporate_action_windows": 0,
       "by_regime": {
         "ayi": {
@@ -26,16 +26,39 @@
           "mean_excess": -0.03783038413923049
         },
         "yatay": {
-          "count": 170,
-          "beat_benchmark": 0.3235294117647059,
-          "mean_excess": -0.014918802471097243
+          "count": 230,
+          "beat_benchmark": 0.3782608695652174,
+          "mean_excess": -0.012390134396146791
         }
       },
       "attribution": {
-        "endeksin_gerisinde_kar": 30,
-        "secim_hatasi": 148,
-        "basarili": 54,
+        "endeksin_gerisinde_kar": 38,
+        "secim_hatasi": 168,
+        "basarili": 86,
         "piyasa_kaynakli_zarar": 16
+      }
+    },
+    "21": {
+      "label": "1 ay",
+      "count": 15,
+      "absolute_positive": 0.2,
+      "mean_net_return": -0.11108800702532678,
+      "compared_with_benchmark": 15,
+      "beat_benchmark": 0.2,
+      "mean_excess_vs_benchmark": -0.14184357741598624,
+      "compared_with_sector": 15,
+      "mean_excess_vs_sector": -0.055726805896502286,
+      "corporate_action_windows": 0,
+      "by_regime": {
+        "boga": {
+          "count": 15,
+          "beat_benchmark": 0.2,
+          "mean_excess": -0.14184357741598624
+        }
+      },
+      "attribution": {
+        "basarili": 3,
+        "secim_hatasi": 12
       }
     }
   }
