@@ -33,7 +33,7 @@ sürümde varmış gibi davranılmamalıdır.
 | `scripts/check_public_safety.py` | Özel dosya türleri ve olası gizli bilgi denetimi |
 | `scripts/check_public_cache.py` | Önbelleğe kullanıcı kimliği/token karışmasını engelleme |
 
-GitHub Actions, `31 16 * * *` ile günlük 19.31 Türkiye saati için planlıdır;
+GitHub Actions, `41 15 * * *` ile günlük 18.41 Türkiye saati için planlıdır;
 başlangıç gecikebilir. Fiyat toplama bütçesi 12 dakika, finansal toplama bütçesi
 yaklaşık 4 dakika; tüm yayın görevinin sınırı 30 dakikadır. Kaynak erişimi ve
 ücretsiz kotalar veri kapsamını etkileyebilir. Her komutta yeniden tarama yapılmaz.

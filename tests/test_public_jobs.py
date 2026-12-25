@@ -93,3 +93,49 @@ class PublicJobsTests(unittest.TestCase):
             with connect() as connection:
                 row = connection.execute("SELECT MAX(day) AS day FROM price_bars WHERE symbol = 'LIVE'").fetchone()
             self.assertEqual(row["day"], completed.isoformat())
+
+    def test_late_refresh_keeps_newer_prices_when_the_last_session_is_missing(self) -> None:
+        from datetime import date
+
+        from bist_ai_radar.models import PriceBar
+
+        stored, previous, completed = date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)
+
+        def bar(symbol, day):
+            return PriceBar(symbol, day, 10, 11, 9, 10, 1000, raw_close=10)
+
+        published = {"FULL": [previous, completed], "LATE": [stored, previous], "SAME": [stored]}
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {"DATABASE_URL": f"sqlite:///{Path(directory) / 'test.sqlite3'}"}), patch(
+            "bist_ai_radar.public_jobs.KapUniverseFeed"
+        ) as universe, patch("bist_ai_radar.public_jobs.YahooFinanceFeed") as feed, patch(
+            "bist_ai_radar.public_jobs.last_completed_session", return_value=completed
+        ), patch("bist_ai_radar.public_jobs.publish_public_snapshot"), patch(
+            "bist_ai_radar.public_jobs.financial_universe_scan"
+        ), patch("bist_ai_radar.public_jobs.time.sleep"), patch("builtins.print") as output:
+            init_db()
+            with connect() as connection:
+                MarketRepository(connection).upsert_price_bars([bar(symbol, stored) for symbol in published])
+            universe.return_value.read_companies.return_value = [
+                CompanyProfile(symbol, symbol, "", "", "BILISIM") for symbol in published
+            ]
+            feed.return_value.read_price_bars.side_effect = lambda symbol, days: [
+                bar(symbol, day) for day in published.get(symbol, [completed])
+            ]
+            public_jobs.public_close_refresh(price_budget_seconds=60)
+            with connect() as connection:
+                latest = {
+                    row["symbol"]: row["day"] for row in connection.execute(
+                        "SELECT symbol, MAX(day) AS day FROM price_bars GROUP BY symbol"
+                    ).fetchall()
+                }
+        self.assertEqual(latest["FULL"], completed.isoformat())
+        self.assertEqual(latest["LATE"], previous.isoformat())
+        self.assertEqual(latest["SAME"], stored.isoformat())
+        output.assert_any_call(
+            "Public price refresh: 1 symbols updated for 2026-12-22, "
+            "1 updated to an earlier session, 1 without a newer price."
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

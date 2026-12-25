@@ -242,6 +242,8 @@ def public_close_refresh(*, price_budget_seconds: int | None = None) -> None:
     feed = YahooFinanceFeed(client=client, base_url=settings.yahoo_chart_base_url)
     missed = 0
     updated = 0
+    behind = 0
+    unchanged = 0
     last_error = ""
     # Traded symbols first (stalest first); symbols Yahoo never priced go last
     # so they cannot stop the refresh before the real market is updated.
@@ -259,7 +261,10 @@ def public_close_refresh(*, price_budget_seconds: int | None = None) -> None:
                 bar for bar in feed.read_price_bars(symbol, days=220)
                 if bar.day <= completed_day
             ]
-            if not bars or bars[-1].day != completed_day:
+            # Yahoo can omit the last session after midnight. Keep any newer bar it
+            # does have, so late runs do not leave the whole market on old prices.
+            if not bars or bars[-1].day.isoformat() <= latest_days.get(symbol, ""):
+                unchanged += 1
                 continue
         except Exception as error:
             with connect() as connection:
@@ -277,10 +282,16 @@ def public_close_refresh(*, price_budget_seconds: int | None = None) -> None:
                 MarketRepository(connection).upsert_refreshed_price_bars(bars)
                 record_symbol_source_success(connection, "YAHOO", symbol)
             missed = 0
-            updated += 1
+            if bars[-1].day == completed_day:
+                updated += 1
+            else:
+                behind += 1
         finally:
             time.sleep(0.5)
-    print(f"Public price refresh: {updated} symbols updated for {completed_day}.")
+    print(
+        f"Public price refresh: {updated} symbols updated for {completed_day}, "
+        f"{behind} updated to an earlier session, {unchanged} without a newer price."
+    )
     refresh_benchmark(feed, completed_day)
     publish_public_snapshot()
     if symbols:

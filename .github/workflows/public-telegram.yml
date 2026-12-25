@@ -2,7 +2,9 @@ name: Public Telegram radar
 
 on:
   schedule:
-    - cron: '31 16 * * *'
+    # GitHub often starts this hours late; begin soon after the close so the
+    # run still finishes before midnight in Istanbul.
+    - cron: '41 15 * * *'
   workflow_dispatch:
     inputs:
       scan_only:

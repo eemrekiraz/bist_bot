@@ -1,6 +1,6 @@
 # Telegram botu için Cloudflare Workers ve GitHub Actions
 
-GitHub Actions her gün Türkiye saatiyle 19:31 için planlanır. Python görevi fiyat,
+GitHub Actions her gün Türkiye saatiyle 18:41 için planlanır. Python görevi fiyat,
 finansal tablo ve haberleri toplar. Taramadan çıkan metinleri Cloudflare Worker'a
 aktarır. Telegram komutları hazır metinlerden yanıtlanır.
 
