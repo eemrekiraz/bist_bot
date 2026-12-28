@@ -2,9 +2,13 @@ name: Public Telegram radar
 
 on:
   schedule:
-    # GitHub often starts this hours late; begin soon after the close so the
-    # run still finishes before midnight in Istanbul.
+    # GitHub often starts these hours late, so try several times a day. The gate
+    # job lets only the first run after each evening's close do the refresh.
+    - cron: '41 11 * * *'
+    - cron: '41 12 * * *'
+    - cron: '41 13 * * *'
     - cron: '41 15 * * *'
+    - cron: '41 17 * * *'
   workflow_dispatch:
     inputs:
       scan_only:
@@ -28,8 +32,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      due: ${{ steps.gate.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check whether this evening is already published
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python -m pip install --quiet .
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=published-research-snapshot&per_page=100" \
+            --jq '[.artifacts[].created_at] | max // ""')
+          python -m bist_ai_radar.refresh_gate "$last" | tee -a "$GITHUB_OUTPUT"
+
   refresh:
-    if: github.ref_name == github.event.repository.default_branch
+    needs: gate
+    if: needs.gate.outputs.due == 'true' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

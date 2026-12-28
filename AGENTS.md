@@ -51,7 +51,8 @@ konuşmaların otomatik aktarımı değil; doğrulanabilir proje bağlamıdır.
 
 - Bu sürümde eğitilmiş bir ML modeli veya öneri sonuçlarından öğrenen kapalı
   döngü henüz bağlı değildir. Geçmiş özel projedeki eğitimleri burada var sayma.
-- Günlük veri/rapor yenilemesi 18.41 Türkiye saati için planlıdır; bu eğitim değildir.
+- Günlük veri/rapor yenilemesi gün içinde birkaç kez planlıdır; yalnızca 18.30 Türkiye
+  saatinden sonraki ilk çalışma yayın yapar. Bu eğitim değildir.
 - 12 aylık fiyat seviyeleri geçmiş oynaklık senaryosudur. Eğitilmiş model tahmini,
   adil değer, güvenilir olasılık aralığı veya yıl içi minimum/maksimum diye sunma.
 - Öneri defteri, olgun sonuç değerlendirmesi ve eğitim ihtiyacı kontrolü kodda
