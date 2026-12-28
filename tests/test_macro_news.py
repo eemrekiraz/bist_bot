@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import unittest
 from datetime import date, datetime, timedelta
+from unittest.mock import MagicMock
 
 from bist_ai_radar.adapters.rss_feed import OfficialRssFeed
 from bist_ai_radar.engines import MacroNewsEngine
+from bist_ai_radar.macro_news import read_agency_news
 from bist_ai_radar.models import MacroNewsItem, PriceBar
 
 
@@ -49,6 +51,29 @@ class MacroNewsTests(unittest.TestCase):
 
         self.assertGreater(defense.score, broad.score)
 
+
+    def test_agency_news_keeps_only_market_wide_headlines(self) -> None:
+        def item(title: str, body: str = "") -> MacroNewsItem:
+            return MacroNewsItem("TRT Haber", datetime(2026, 12, 28), title, body, "https://example.com/a")
+
+        feed = MagicMock()
+        feed.read.return_value = [
+            item("Merkez Bankası faiz kararını açıkladı"),
+            item("Yeni bilet kampanyası", "Kampanya 100 dolar altında; vergi dahil"),
+            item("Altın fiyatlarında son durum"),
+            item("Faizsiz evlilik kredisi"),
+            item("Küresel piyasalar haftaya negatif başladı"),
+            item("Borsa günü düşüşle tamamladı"),
+        ]
+
+        items = read_agency_news(feed, "TRT Haber", "https://example.com/feed", limit=3)
+
+        self.assertEqual([entry.title for entry in items], [
+            "Merkez Bankası faiz kararını açıkladı",
+            "Altın fiyatlarında son durum",
+            "Küresel piyasalar haftaya negatif başladı",
+        ])
+        self.assertFalse(feed.read.call_args.kwargs["enrich"])
 
 
 if __name__ == "__main__":

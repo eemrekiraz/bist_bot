@@ -299,7 +299,7 @@ def publish_public_snapshot(now: datetime | None = None) -> None:
             if SYMBOL_PATTERN.fullmatch(symbol)
         ]
         macro = []
-        for item in repository.latest_macro_news(limit=80):
+        for item in repository.latest_macro_news(limit=200):
             age = (checked_at.date() - item.published_at.date()).days
             link = _safe_link(item.link)
             if 0 <= age <= 7 and link:

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
-from .adapters import GdeltNewsFeed, OfficialRssFeed
+from .adapters import OfficialRssFeed
 from .adapters.http import HttpClient
 from .db import connect, init_db
 from .engines import MacroNewsEngine
 from .models import MacroNewsItem
-from .news_validation import critical_news_is_confirmed, validate_macro_news_items
+from .news_validation import critical_news_is_confirmed, normalize_text, validate_macro_news_items
 from .repositories import MarketRepository
 from .source_health import record_source_failure, record_source_success
 
@@ -26,7 +27,20 @@ OFFICIAL_MACRO_FEEDS = (
     ("ECB", "https://www.ecb.europa.eu/rss/press.html"),
     ("BOE", "https://www.bankofengland.co.uk/rss/news"),
     ("BEA", "https://apps.bea.gov/rss/rss.xml"),
-    ("EIA", "https://www.eia.gov/rss/todayinenergy.xml"),
+)
+
+# News agencies publish every kind of business story, so only headlines
+# about market-wide topics are kept. Summaries mention prices too often to help.
+AGENCY_FEEDS = (
+    ("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"),
+    ("TRT Haber", "https://www.trthaber.com/ekonomi_articles.rss"),
+)
+MACRO_TOPICS = re.compile(
+    r"\b(?:faiz(?!siz)|enflasyon|merkez bankasi|tcmb|fed\b|ecb\b|borsa|bist\b|dolar kuru"
+    r"|dolar/tl|doviz|altin(?!d[ae]\b)|petrol|dogal gaz|brent|dis ticaret|ihracat rakam"
+    r"|cari acik|cari islem|kuresel piyasa|kuresel ekonomi|ekonomik buyume|gsyh|issizlik"
+    r"|butce|asgari ucret|vergi|tufe\b|ufe\b|sanayi uretim|rezerv|gumruk|kredi not|resesyon"
+    r"|ekonomi koordinasyon)"
 )
 
 
@@ -37,6 +51,16 @@ class MacroNewsRefresh:
     critical_messages: tuple[str, ...]
     accepted: int = 0
     rejected: int = 0
+
+
+def read_agency_news(
+    feed: OfficialRssFeed, source: str, url: str, limit: int = 5,
+) -> list[MacroNewsItem]:
+    items = feed.read(source, url, limit=40, enrich=False)
+    return [
+        item for item in items
+        if MACRO_TOPICS.search(normalize_text(item.title))
+    ][:limit]
 
 
 def refresh_macro_news(
@@ -54,11 +78,12 @@ def refresh_macro_news(
         except Exception as error:
             print(f"Macro feed failed for {source}: {error}")
             source_errors.append(f"{source}: {error}")
-    try:
-        fetched_items.extend(GdeltNewsFeed(client=client).read())
-    except Exception as error:
-        print(f"Global GDELT feed failed: {error}")
-        source_errors.append(f"GDELT: {error}")
+    for source, url in AGENCY_FEEDS:
+        try:
+            fetched_items.extend(read_agency_news(feed, source, url))
+        except Exception as error:
+            print(f"Agency feed failed for {source}: {error}")
+            source_errors.append(f"{source}: {error}")
 
     validation = validate_macro_news_items(fetched_items)
     accepted_items = list(validation.accepted)

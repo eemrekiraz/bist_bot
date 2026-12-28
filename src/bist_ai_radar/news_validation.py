@@ -33,6 +33,8 @@ SOURCE_POLICIES = {
     "BOE": MacroSourcePolicy(0.94, "UK", "monetary"),
     "BEA": MacroSourcePolicy(0.94, "US", "growth"),
     "EIA": MacroSourcePolicy(0.94, "GLOBAL", "energy"),
+    "Anadolu Ajansı": MacroSourcePolicy(0.70, "TR", "general", official=False),
+    "TRT Haber": MacroSourcePolicy(0.70, "TR", "general", official=False),
 }
 GDELT_POLICY = MacroSourcePolicy(0.58, "GLOBAL", "general", official=False)
 MAX_NEWS_AGE_DAYS = 21
@@ -156,7 +158,7 @@ def _same_source_duplicate(left: MacroNewsItem, right: MacroNewsItem) -> bool:
 
 
 def _event_tokens(item: MacroNewsItem) -> set[str]:
-    normalized = _normalize(item.title)
+    normalized = normalize_text(item.title)
     return {
         token
         for token in re.findall(r"[a-z0-9]+", normalized)
@@ -173,7 +175,7 @@ def _jaccard(left: set[str], right: set[str]) -> float:
     return len(left & right) / len(union) if union else 0.0
 
 
-def _normalize(value: str) -> str:
+def normalize_text(value: str) -> str:
     translated = value.casefold().translate(
         str.maketrans({"ı": "i", "ş": "s", "ğ": "g", "ü": "u", "ö": "o", "ç": "c"})
     )
