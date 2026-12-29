@@ -1,16 +1,16 @@
 {
-  "pending_entries": 86,
+  "pending_entries": 90,
   "execution": "Bot emir, stop veya pozisyon uygulamaz; sonuç kapanıştan kapanışa ölçülür.",
   "cost_assumption": 0.002,
   "horizons": {
     "5": {
       "label": "1 hafta",
-      "count": 308,
-      "absolute_positive": 0.4025974025974026,
-      "mean_net_return": -0.016234300399787703,
-      "compared_with_benchmark": 308,
-      "beat_benchmark": 0.33116883116883117,
-      "mean_excess_vs_benchmark": -0.019172183518036484,
+      "count": 311,
+      "absolute_positive": 0.40836012861736337,
+      "mean_net_return": -0.015041618830711808,
+      "compared_with_benchmark": 311,
+      "beat_benchmark": 0.33762057877813506,
+      "mean_excess_vs_benchmark": -0.018433336432387346,
       "compared_with_sector": 305,
       "mean_excess_vs_sector": 0.0017943394551295246,
       "corporate_action_windows": 0,
@@ -21,9 +21,9 @@
           "mean_excess": -0.04480270868898682
         },
         "boga": {
-          "count": 63,
-          "beat_benchmark": 0.20634920634920634,
-          "mean_excess": -0.03783038413923049
+          "count": 66,
+          "beat_benchmark": 0.24242424242424243,
+          "mean_excess": -0.03350074708619316
         },
         "yatay": {
           "count": 230,
@@ -34,7 +34,7 @@
       "attribution": {
         "endeksin_gerisinde_kar": 38,
         "secim_hatasi": 168,
-        "basarili": 86,
+        "basarili": 89,
         "piyasa_kaynakli_zarar": 16
       }
     },
@@ -45,9 +45,9 @@
       "mean_net_return": -0.07468673775639965,
       "compared_with_benchmark": 65,
       "beat_benchmark": 0.2,
-      "mean_excess_vs_benchmark": -0.08643283758263647,
+      "mean_excess_vs_benchmark": -0.08643003178152076,
       "compared_with_sector": 65,
-      "mean_excess_vs_sector": -0.00539360649973896,
+      "mean_excess_vs_sector": -0.007964803748726471,
       "corporate_action_windows": 0,
       "by_regime": {
         "boga": {
@@ -58,7 +58,7 @@
         "yatay": {
           "count": 50,
           "beat_benchmark": 0.2,
-          "mean_excess": -0.06980988833674916
+          "mean_excess": -0.06980624079529872
         }
       },
       "attribution": {
