@@ -1,16 +1,16 @@
 {
-  "pending_entries": 90,
+  "pending_entries": 99,
   "execution": "Bot emir, stop veya pozisyon uygulamaz; sonuç kapanıştan kapanışa ölçülür.",
   "cost_assumption": 0.002,
   "horizons": {
     "5": {
       "label": "1 hafta",
-      "count": 311,
-      "absolute_positive": 0.40836012861736337,
-      "mean_net_return": -0.015041618830711808,
-      "compared_with_benchmark": 311,
-      "beat_benchmark": 0.33762057877813506,
-      "mean_excess_vs_benchmark": -0.018433336432387346,
+      "count": 317,
+      "absolute_positive": 0.4195583596214511,
+      "mean_net_return": -0.011606213097733907,
+      "compared_with_benchmark": 317,
+      "beat_benchmark": 0.3501577287066246,
+      "mean_excess_vs_benchmark": -0.01591462609152807,
       "compared_with_sector": 305,
       "mean_excess_vs_sector": 0.0017943394551295246,
       "corporate_action_windows": 0,
@@ -21,9 +21,9 @@
           "mean_excess": -0.04480270868898682
         },
         "boga": {
-          "count": 66,
-          "beat_benchmark": 0.24242424242424243,
-          "mean_excess": -0.03350074708619316
+          "count": 72,
+          "beat_benchmark": 0.3055555555555556,
+          "mean_excess": -0.02115580761431504
         },
         "yatay": {
           "count": 230,
@@ -34,26 +34,26 @@
       "attribution": {
         "endeksin_gerisinde_kar": 38,
         "secim_hatasi": 168,
-        "basarili": 89,
+        "basarili": 95,
         "piyasa_kaynakli_zarar": 16
       }
     },
     "21": {
       "label": "1 ay",
-      "count": 65,
-      "absolute_positive": 0.2,
-      "mean_net_return": -0.07468673775639965,
-      "compared_with_benchmark": 65,
-      "beat_benchmark": 0.2,
-      "mean_excess_vs_benchmark": -0.08643003178152076,
-      "compared_with_sector": 65,
-      "mean_excess_vs_sector": -0.007964803748726471,
+      "count": 80,
+      "absolute_positive": 0.1875,
+      "mean_net_return": -0.06520115955771164,
+      "compared_with_benchmark": 80,
+      "beat_benchmark": 0.1875,
+      "mean_excess_vs_benchmark": -0.08107499870231005,
+      "compared_with_sector": 80,
+      "mean_excess_vs_sector": -0.004574234653520465,
       "corporate_action_windows": 0,
       "by_regime": {
         "boga": {
-          "count": 15,
-          "beat_benchmark": 0.2,
-          "mean_excess": -0.14184266840226084
+          "count": 30,
+          "beat_benchmark": 0.16666666666666666,
+          "mean_excess": -0.09985626188066228
         },
         "yatay": {
           "count": 50,
@@ -62,8 +62,8 @@
         }
       },
       "attribution": {
-        "basarili": 13,
-        "secim_hatasi": 52
+        "basarili": 15,
+        "secim_hatasi": 65
       }
     }
   }
