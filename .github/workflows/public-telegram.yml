@@ -4,6 +4,11 @@ on:
   schedule:
     # GitHub often starts these hours late, so try several times a day. The gate
     # job lets only the first run after each evening's close do the refresh.
+    - cron: '41 6 * * *'
+    - cron: '41 7 * * *'
+    - cron: '41 8 * * *'
+    - cron: '41 9 * * *'
+    - cron: '41 10 * * *'
     - cron: '41 11 * * *'
     - cron: '41 12 * * *'
     - cron: '41 13 * * *'
