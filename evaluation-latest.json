@@ -5,14 +5,14 @@
   "horizons": {
     "5": {
       "label": "1 hafta",
-      "count": 317,
-      "absolute_positive": 0.4195583596214511,
-      "mean_net_return": -0.011606213097733907,
-      "compared_with_benchmark": 317,
-      "beat_benchmark": 0.3501577287066246,
-      "mean_excess_vs_benchmark": -0.01591462609152807,
-      "compared_with_sector": 305,
-      "mean_excess_vs_sector": 0.0017943394551295246,
+      "count": 332,
+      "absolute_positive": 0.4397590361445783,
+      "mean_net_return": -0.0038639518687553936,
+      "compared_with_benchmark": 332,
+      "beat_benchmark": 0.3704819277108434,
+      "mean_excess_vs_benchmark": -0.010698104099061809,
+      "compared_with_sector": 320,
+      "mean_excess_vs_sector": 0.005996661855073215,
       "corporate_action_windows": 0,
       "by_regime": {
         "ayi": {
@@ -21,9 +21,9 @@
           "mean_excess": -0.04480270868898682
         },
         "boga": {
-          "count": 72,
-          "beat_benchmark": 0.3055555555555556,
-          "mean_excess": -0.02115580761431504
+          "count": 87,
+          "beat_benchmark": 0.39080459770114945,
+          "mean_excess": -0.00034542802419315887
         },
         "yatay": {
           "count": 230,
@@ -32,9 +32,9 @@
         }
       },
       "attribution": {
-        "endeksin_gerisinde_kar": 38,
-        "secim_hatasi": 168,
-        "basarili": 95,
+        "endeksin_gerisinde_kar": 39,
+        "secim_hatasi": 170,
+        "basarili": 107,
         "piyasa_kaynakli_zarar": 16
       }
     },
@@ -45,15 +45,15 @@
       "mean_net_return": -0.06520115955771164,
       "compared_with_benchmark": 80,
       "beat_benchmark": 0.1875,
-      "mean_excess_vs_benchmark": -0.08107499870231005,
+      "mean_excess_vs_benchmark": -0.08107585336765205,
       "compared_with_sector": 80,
-      "mean_excess_vs_sector": -0.004574234653520465,
+      "mean_excess_vs_sector": -0.005303250565158727,
       "corporate_action_windows": 0,
       "by_regime": {
         "boga": {
           "count": 30,
           "beat_benchmark": 0.16666666666666666,
-          "mean_excess": -0.09985626188066228
+          "mean_excess": -0.09985854098824094
         },
         "yatay": {
           "count": 50,
